@@ -27,14 +27,14 @@ fun UpdatesScreen(
 ) {
     val c = Acc.colors
     val ctx = LocalContext.current
-    SubScreen("Updates", onBack) {
+    SubScreen("Обновления", onBack) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Panel {
-                ListRow("Version", ui.version)
+                ListRow("Версия", ui.version)
                 Hairline()
-                ListRow("Status", statusText(ctx, ui)) {
+                ListRow("Статус", statusText(ctx, ui)) {
                     SmallButton(
-                        if (ui.checkingUpdate) "Checking…" else "Check now",
+                        if (ui.checkingUpdate) "Проверка…" else "Проверить",
                         { if (!ui.checkingUpdate) onCheck() },
                         ghost = true,
                     )
@@ -57,8 +57,8 @@ fun UpdatesScreen(
                             )
                         }
                         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (download != null) SmallButton("Download", { onOpen(download) })
-                            if (ui.updatePage != null) SmallButton("Release page", { onOpen(ui.updatePage) }, ghost = true)
+                            if (download != null) SmallButton("Скачать", { onOpen(download) })
+                            if (ui.updatePage != null) SmallButton("Страница релиза", { onOpen(ui.updatePage) }, ghost = true)
                         }
                     }
                 }
@@ -66,15 +66,15 @@ fun UpdatesScreen(
 
             Panel(Modifier.padding(top = 12.dp)) {
                 SwitchRow(
-                    "Check automatically",
-                    "About once a day, when there is a network connection. You get a notification.",
+                    "Проверять автоматически",
+                    "Примерно раз в сутки при наличии сети. Придёт уведомление.",
                     ui.updateCheck,
                     onToggle,
                 )
             }
             Text(
-                "Only api.github.com is contacted. It sees your IP address and the app version, nothing else. " +
-                    "Updates are never installed by themselves: Download opens the file in your browser.",
+                "Обращение идёт только к api.github.com. Сервер видит ваш IP-адрес и версию приложения, ничего больше. " +
+                    "Обновления никогда не ставятся сами: кнопка «Скачать» открывает файл в браузере.",
                 style = AccType.small,
                 color = c.mute,
                 modifier = Modifier.padding(top = 12.dp, start = 4.dp),
@@ -90,10 +90,10 @@ private fun statusText(ctx: Context, ui: UiState): String {
         ).toString().lowercase()
     } else null
     return when {
-        ui.checkingUpdate -> "Checking…"
-        ui.updateVersion != null -> "${ui.updateVersion} is available"
-        ui.updateError != null -> "Couldn't check: ${ui.updateError}"
-        ago == null -> "Not checked yet"
-        else -> "Up to date, checked $ago"
+        ui.checkingUpdate -> "Проверка…"
+        ui.updateVersion != null -> "Доступна версия ${ui.updateVersion}"
+        ui.updateError != null -> "Не удалось проверить: ${ui.updateError}"
+        ago == null -> "Ещё не проверялось"
+        else -> "Актуальная версия, проверка $ago"
     }
 }
