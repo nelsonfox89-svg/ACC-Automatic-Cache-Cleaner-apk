@@ -71,37 +71,37 @@ fun SetupScreen(ui: UiState, act: SetupActions) {
         }
 
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Text("Set up ACC", style = AccType.h1, color = c.ink, modifier = Modifier.padding(top = 28.dp, bottom = 8.dp))
+            Text("Настройка ACC", style = AccType.h1, color = c.ink, modifier = Modifier.padding(top = 28.dp, bottom = 8.dp))
             Text(
-                "ACC clears other apps' cache, so it needs one way in. You can change this later.",
+                "ACC чистит кэш других приложений, поэтому ему нужен один способ доступа. Позже это можно поменять.",
                 style = AccType.caption,
                 color = c.mute,
                 modifier = Modifier.padding(bottom = 24.dp),
             )
 
-            Step(if (accessOk) BadgeState.Done else BadgeState.Current, 1, "Access method") {
+            Step(if (accessOk) BadgeState.Done else BadgeState.Current, 1, "Способ доступа") {
                 AccessBlock(shown, accessOk, ui, act)
             }
-            Step(usageState, 2, "Usage access") {
+            Step(usageState, 2, "Доступ к данным об использовании") {
                 if (ui.usageAccess) {
-                    Note("Granted.")
+                    Note("Выдан.")
                 } else {
-                    Note("Lets ACC see which apps hold cache. With Shizuku or root it's granted automatically.")
-                    Buttons { SmallButton("Allow", act.allowUsage, ghost = usageState != BadgeState.Current) }
+                    Note("Позволяет ACC видеть, у каких приложений есть кэш. Через Shizuku или root выдаётся автоматически.")
+                    Buttons { SmallButton("Разрешить", act.allowUsage, ghost = usageState != BadgeState.Current) }
                 }
             }
-            Step(notifState, 3, "Notifications", tag = "Optional") {
+            Step(notifState, 3, "Уведомления", tag = "Необязательно") {
                 if (ui.notifications) {
-                    Note("Allowed.")
+                    Note("Разрешены.")
                 } else {
-                    Note("A note after a scheduled clean, or when one is skipped.")
-                    Buttons { SmallButton("Allow", act.allowNotifications, ghost = true) }
+                    Note("Уведомление после очистки по расписанию или если она была пропущена.")
+                    Buttons { SmallButton("Разрешить", act.allowNotifications, ghost = true) }
                 }
             }
         }
 
         PrimaryButton(
-            text = "Continue",
+            text = "Продолжить",
             onClick = act.finish,
             modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
             enabled = accessOk,
@@ -117,7 +117,7 @@ private fun AccessBlock(shown: Backend, accessOk: Boolean, ui: UiState, act: Set
                 options = listOf(
                     Backend.Shizuku to "Shizuku",
                     Backend.Root to "Root",
-                    Backend.Accessibility to "Accessibility",
+                    Backend.Accessibility to "Спецвозможности",
                 ),
                 selected = shown,
                 onSelect = act.chooseBackend,
@@ -125,38 +125,38 @@ private fun AccessBlock(shown: Backend, accessOk: Boolean, ui: UiState, act: Set
         }
         when (shown) {
             Backend.Shizuku -> when (ui.shizuku) {
-                ShizukuState.Ready -> Note("Shizuku is running and ACC has permission.", false)
+                ShizukuState.Ready -> Note("Shizuku запущен, разрешение для ACC выдано.", false)
                 ShizukuState.NotInstalled -> {
-                    Note("Shizuku isn't installed.", false)
-                    Buttons(false) { SmallButton("Get Shizuku", act.getShizuku) }
+                    Note("Shizuku не установлен.", false)
+                    Buttons(false) { SmallButton("Скачать Shizuku", act.getShizuku) }
                 }
                 ShizukuState.NotRunning -> {
-                    Note("Shizuku is installed but not running. Start it from its app.", false)
-                    Buttons(false) { SmallButton("Open Shizuku", act.openShizuku) }
+                    Note("Shizuku установлен, но не запущен. Запустите его в приложении Shizuku.", false)
+                    Buttons(false) { SmallButton("Открыть Shizuku", act.openShizuku) }
                 }
                 ShizukuState.NeedsPermission -> {
-                    Note("Shizuku is running. Allow ACC in its popup.", false)
-                    Buttons(false) { SmallButton("Allow", act.allowShizuku) }
+                    Note("Shizuku запущен. Разрешите доступ для ACC во всплывающем окне.", false)
+                    Buttons(false) { SmallButton("Разрешить", act.allowShizuku) }
                 }
             }
             Backend.Root -> if (accessOk) {
-                Note("Root access granted.", false)
+                Note("Root-доступ получен.", false)
             } else {
-                Note("Allow root when your root manager asks.", false)
-                Buttons(false) { SmallButton("Check root", act.checkRoot) }
+                Note("Подтвердите root-доступ в запросе вашего root-менеджера.", false)
+                Buttons(false) { SmallButton("Проверить root", act.checkRoot) }
             }
             Backend.Accessibility -> if (accessOk) {
-                Note("Accessibility is on.", false)
+                Note("Спецвозможности включены.", false)
             } else {
                 Note(
-                    "Turn on ACC in Accessibility settings. On Android 13 and later, first allow restricted " +
-                        "settings in App info (three-dot menu). Banking apps such as bKash can refuse to run " +
-                        "while it is on, so ACC switches it off after each clean.",
+                    "Включите ACC в настройках спецвозможностей. На Android 13 и новее сначала разрешите " +
+                        "ограниченные настройки в «О приложении» (меню с тремя точками). Банковские приложения " +
+                        "вроде bKash могут отказываться запускаться, пока это включено, поэтому ACC выключает службу после каждой очистки.",
                     false,
                 )
                 Buttons(false) {
-                    SmallButton("Open settings", act.openAccessibility)
-                    SmallButton("Open app info", act.openAppInfo, ghost = true)
+                    SmallButton("Открыть настройки", act.openAccessibility)
+                    SmallButton("О приложении", act.openAppInfo, ghost = true)
                 }
             }
             else -> Unit
