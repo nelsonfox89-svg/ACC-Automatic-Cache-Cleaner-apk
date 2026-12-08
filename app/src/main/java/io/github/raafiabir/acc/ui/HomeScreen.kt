@@ -83,8 +83,8 @@ fun HomeScreen(ui: UiState, actions: HomeActions) {
         if (ui.updateVersion != null) {
             Panel(Modifier.padding(top = 12.dp)) {
                 ListRow(
-                    "Update available",
-                    "ACC ${ui.updateVersion} is ready to download",
+                    "Доступно обновление",
+                    "ACC ${ui.updateVersion} можно скачать",
                     { actions.open("updates") },
                 ) { Chevron() }
             }
@@ -95,10 +95,10 @@ fun HomeScreen(ui: UiState, actions: HomeActions) {
 
         Spacer(Modifier.height(28.dp))
         if (ui.cleaning && ui.active == Backend.Accessibility) {
-            PrimaryButton("Stop", actions.stop, ghost = true)
+            PrimaryButton("Стоп", actions.stop, ghost = true)
         } else {
             PrimaryButton(
-                text = if (ui.cleaning) (ui.progress ?: "Cleaning…") else "Clean now",
+                text = if (ui.cleaning) (ui.progress ?: "Очистка…") else "Очистить сейчас",
                 onClick = actions.clean,
                 enabled = !ui.cleaning,
             )
@@ -108,24 +108,24 @@ fun HomeScreen(ui: UiState, actions: HomeActions) {
         Spacer(Modifier.height(28.dp))
         Panel {
             ListRow(
-                title = "Scheduled cleaning",
-                sub = if (ui.scheduleOn) "${repeatText(ui)} at ${formatTime(ui.hour, ui.minute)}" else "Off",
+                title = "Очистка по расписанию",
+                sub = if (ui.scheduleOn) "${repeatText(ui)} в ${formatTime(ui.hour, ui.minute)}" else "Выкл.",
                 onClick = { actions.open("schedule") },
             ) { AccSwitch(ui.scheduleOn, actions.setSchedule) }
             Hairline()
-            ListRow("What to clean", cleanSummary(ui), { actions.open("clean") }) { Chevron() }
+            ListRow("Что очищать", cleanSummary(ui), { actions.open("clean") }) { Chevron() }
             Hairline()
             ListRow(
-                "Excluded apps",
-                if (ui.excluded.isEmpty()) "None" else if (ui.excluded.size == 1) "1 app" else "${ui.excluded.size} apps",
+                "Исключения",
+                if (ui.excluded.isEmpty()) "Нет" else if (ui.excluded.size == 1) "1 приложение" else "${ui.excluded.size} прил.",
                 { actions.open("exclusions") },
             ) { Chevron() }
             Hairline()
-            ListRow("Access method", accessSummary(ui), { actions.open("access") }) { Chevron() }
+            ListRow("Способ доступа", accessSummary(ui), { actions.open("access") }) { Chevron() }
             Hairline()
             ListRow(
-                "Updates",
-                if (ui.updateVersion != null) "${ui.updateVersion} available" else "Version ${ui.version}",
+                "Обновления",
+                if (ui.updateVersion != null) "Доступна ${ui.updateVersion}" else "Версия ${ui.version}",
                 { actions.open("updates") },
             ) { Chevron() }
         }
@@ -142,7 +142,7 @@ private fun StatusChip(label: String?) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(if (label != null) c.acc else c.mute))
-        Text(label ?: "Not connected", style = AccType.smallMedium, color = c.ink)
+        Text(label ?: "Не подключено", style = AccType.smallMedium, color = c.ink)
     }
 }
 
@@ -158,9 +158,9 @@ private fun CacheFigure(ctx: Context, ui: UiState) {
     }
     Text(
         text = when {
-            ui.cacheBytes == null -> "Cache size unavailable"
-            ui.cacheApps == 1 -> "of cache in 1 app"
-            else -> "of cache across ${ui.cacheApps} apps"
+            ui.cacheBytes == null -> "Размер кэша недоступен"
+            ui.cacheApps == 1 -> "кэша в 1 приложении"
+            else -> "кэша в ${ui.cacheApps} прил."
         },
         style = AccType.caption,
         color = c.mute,
@@ -177,7 +177,7 @@ private fun UsageBar(ctx: Context, ui: UiState) {
         return
     }
     val others = (total - ui.top.sumOf { it.bytes }).coerceAtLeast(0L)
-    val parts: List<Slice> = if (others > 0) ui.top + Slice("Others", others) else ui.top
+    val parts: List<Slice> = if (others > 0) ui.top + Slice("Остальные", others) else ui.top
 
     Row(Modifier.fillMaxWidth().height(10.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         parts.forEachIndexed { i, s ->
@@ -237,21 +237,21 @@ private fun Notes(ctx: Context, ui: UiState, onAction: () -> Unit) {
 /** Text shown under the button when something needs attention, plus an optional action label. */
 private fun status(ui: UiState): Pair<String?, String?> {
     val neither = if (ui.backend == Backend.Auto) {
-        "No Shizuku or root. Pick Accessibility under Access method to clean without them."
+        "Нет Shizuku или root. Выберите «Спецвозможности» в пункте «Способ доступа» для очистки без них."
     } else null
     return when {
         ui.active != null && !ui.usageAccess ->
-            "Usage access is off, so cache size can't be read." to "Open settings"
+            "Доступ к данным об использовании выключен, размер кэша прочитать нельзя." to "Открыть настройки"
         ui.active == Backend.Accessibility && !ui.cleaning ->
-            "Cleaning opens each app's storage page in Settings. Keep the phone unlocked." to null
+            "Очистка открывает страницу хранилища каждого приложения в настройках. Не блокируйте экран." to null
         ui.active != null -> null to null
         ui.backend == Backend.Accessibility ->
-            (if (ui.accessOffAfter) "Turn the accessibility service on to clean. ACC switches it off afterwards."
-            else "The accessibility service is off.") to "Open settings"
-        ui.backend == Backend.Root -> "Root access isn't available." to "Check again"
-        ui.shizuku == ShizukuState.NotInstalled -> (neither ?: "Shizuku isn't installed.") to "Get Shizuku"
-        ui.shizuku == ShizukuState.NotRunning -> (neither ?: "Shizuku isn't running.") to "Open Shizuku"
-        else -> "ACC needs permission from Shizuku." to "Grant permission"
+            (if (ui.accessOffAfter) "Включите службу спецвозможностей для очистки. После ACC выключит её сам."
+            else "Служба спецвозможностей выключена.") to "Открыть настройки"
+        ui.backend == Backend.Root -> "Root-доступ недоступен." to "Проверить снова"
+        ui.shizuku == ShizukuState.NotInstalled -> (neither ?: "Shizuku не установлен.") to "Скачать Shizuku"
+        ui.shizuku == ShizukuState.NotRunning -> (neither ?: "Shizuku не запущен.") to "Открыть Shizuku"
+        else -> "ACC нужно разрешение от Shizuku." to "Выдать разрешение"
     }
 }
 
@@ -261,31 +261,31 @@ private fun lastRunText(ctx: Context, ui: UiState): String? {
         ui.lastTime, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
     ).toString().lowercase()
     return when {
-        ui.lastError != null -> "Last run $ago failed: ${ui.lastError}."
+        ui.lastError != null -> "Последний запуск $ago завершился с ошибкой: ${ui.lastError}."
         ui.lastFreed >= 0 ->
-            "Last cleaned $ago, freed ${Formatter.formatFileSize(ctx, ui.lastFreed)}" +
-                (if (ui.lastRemaining >= 5L shl 20) ", ${Formatter.formatFileSize(ctx, ui.lastRemaining)} left" else "") + "."
-        else -> "Last cleaned $ago."
+            "Последняя очистка $ago, освобождено ${Formatter.formatFileSize(ctx, ui.lastFreed)}" +
+                (if (ui.lastRemaining >= 5L shl 20) ", осталось ${Formatter.formatFileSize(ctx, ui.lastRemaining)}" else "") + "."
+        else -> "Последняя очистка $ago."
     }
 }
 
 private fun cleanSummary(ui: UiState): String {
     val items = listOfNotNull(
-        if (ui.cleanCache) "app cache" else null,
-        if (ui.cleanJunk) "thumbnails and logs" else null,
-        if (ui.cleanLeftover) "leftover folders" else null,
+        if (ui.cleanCache) "кэш приложений" else null,
+        if (ui.cleanJunk) "миниатюры и логи" else null,
+        if (ui.cleanLeftover) "остаточные папки" else null,
     )
-    return if (items.isEmpty()) "Nothing selected" else items.joinToString(", ").replaceFirstChar { it.uppercase() }
+    return if (items.isEmpty()) "Ничего не выбрано" else items.joinToString(", ").replaceFirstChar { it.uppercase() }
 }
 
 private fun accessSummary(ui: UiState): String =
-    if (ui.backend == Backend.Auto) "Auto" + (ui.active?.let { ", using ${it.label}" } ?: "") else ui.backend.label
+    if (ui.backend == Backend.Auto) "Авто" + (ui.active?.let { ", через ${it.label}" } ?: "") else ui.backend.label
 
 fun repeatText(ui: UiState): String = when (ui.intervalDays) {
-    1 -> "Every day"
-    7 -> "Every week"
-    30 -> "Every month"
-    else -> "Every ${ui.intervalDays} days"
+    1 -> "Каждый день"
+    7 -> "Каждую неделю"
+    30 -> "Каждый месяц"
+    else -> "Каждые ${ui.intervalDays} дн."
 }
 
 fun formatTime(h: Int, m: Int) = "%02d:%02d".format(h, m)
@@ -302,8 +302,8 @@ fun TimeDialog(hour: Int, minute: Int, onDismiss: () -> Unit, onConfirm: (Int, I
     val state = rememberTimePickerState(hour, minute, DateFormat.is24HourFormat(ctx))
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton({ onConfirm(state.hour, state.minute) }) { Text("Set") } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton({ onConfirm(state.hour, state.minute) }) { Text("ОК") } },
+        dismissButton = { TextButton(onDismiss) { Text("Отмена") } },
         text = { TimePicker(state = state) },
     )
 }
