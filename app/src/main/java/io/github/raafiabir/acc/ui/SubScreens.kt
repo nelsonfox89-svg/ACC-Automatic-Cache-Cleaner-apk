@@ -46,29 +46,29 @@ fun WhatToCleanScreen(
     onAll: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
-    SubScreen("What to clean", onBack) {
+    SubScreen("Что очищать", onBack) {
         Panel {
-            SwitchRow("App cache", "Internal and external cache of every app", ui.cleanCache, onCache)
+            SwitchRow("Кэш приложений", "Внутренний и внешний кэш каждого приложения", ui.cleanCache, onCache)
             Hairline()
-            SwitchRow("Thumbnails and logs", "Gallery thumbnails and the system log", ui.cleanJunk, onJunk)
+            SwitchRow("Миниатюры и логи", "Миниатюры галереи и системный лог", ui.cleanJunk, onJunk)
             Hairline()
             SwitchRow(
-                "Leftover folders",
-                "Deletes data folders of uninstalled apps. Can't be undone.",
+                "Остаточные папки",
+                "Удаляет папки данных удалённых приложений. Действие необратимо.",
                 ui.cleanLeftover,
                 onLeftover,
             )
         }
         Panel(Modifier.padding(top = 12.dp)) {
             SwitchRow(
-                "Clean every app",
-                "Accessibility mode only. Removes the limit of 40 apps and the 1 MB minimum, so it takes much longer.",
+                "Очищать каждое приложение",
+                "Только для режима спецвозможностей. Убирает лимит в 40 приложений и минимум 1 МБ, из-за чего работает заметно дольше.",
                 ui.a11yAll,
                 onAll,
             )
         }
         Text(
-            "Accessibility mode can only clear app cache. The rest needs Shizuku or root.",
+            "Режим спецвозможностей может очищать только кэш приложений. Остальное требует Shizuku или root.",
             style = AccType.small,
             color = Acc.colors.mute,
             modifier = Modifier.padding(top = 12.dp, start = 4.dp),
@@ -84,12 +84,12 @@ fun AccessScreen(ui: UiState, onChoose: (Backend) -> Unit, onOffAfter: (Boolean)
     val c = Acc.colors
     val clipboard = LocalClipboardManager.current
     val options = listOf(
-        Backend.Auto to "Tries Shizuku, then root, then accessibility.",
-        Backend.Shizuku to "Fast and silent. Needs the Shizuku app running.",
-        Backend.Root to "Fast and silent. Needs root.",
-        Backend.Accessibility to "No extra tools. Slower, and it takes over the screen.",
+        Backend.Auto to "Пробует Shizuku, затем root, затем спецвозможности.",
+        Backend.Shizuku to "Быстро и без лишних действий. Нужен запущенный Shizuku.",
+        Backend.Root to "Быстро и без лишних действий. Нужен root.",
+        Backend.Accessibility to "Без сторонних утилит. Медленнее и занимает экран.",
     )
-    SubScreen("Access method", onBack) {
+    SubScreen("Способ доступа", onBack) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Panel {
                 options.forEachIndexed { i, (backend, description) ->
@@ -100,36 +100,36 @@ fun AccessScreen(ui: UiState, onChoose: (Backend) -> Unit, onOffAfter: (Boolean)
                 }
             }
             Text(
-                text = ui.active?.let { "Using ${it.label} right now." } ?: "Nothing is available right now.",
+                text = ui.active?.let { "Сейчас используется: ${it.label}." } ?: "Сейчас ничего не доступно.",
                 style = AccType.small,
                 color = c.mute,
                 modifier = Modifier.padding(top = 12.dp, start = 4.dp),
             )
 
             Text(
-                "Accessibility mode",
+                "Режим спецвозможностей",
                 style = AccType.smallMedium,
                 color = c.mute,
                 modifier = Modifier.padding(top = 24.dp, bottom = 8.dp, start = 4.dp),
             )
             Panel {
                 SwitchRow(
-                    "Turn it off after cleaning",
-                    "Banking apps such as bKash can refuse to run while an accessibility service is on.",
+                    "Выключать после очистки",
+                    "Банковские приложения вроде bKash могут отказываться запускаться, пока включена служба спецвозможностей.",
                     ui.accessOffAfter,
                     onOffAfter,
                 )
             }
             if (ui.canSecure) {
                 Text(
-                    "ACC switches the service on by itself for each clean, so it only runs while cleaning.",
+                    "ACC сам включает службу перед каждой очисткой, поэтому она работает только во время процесса.",
                     style = AccType.small,
                     color = c.mute,
                     modifier = Modifier.padding(top = 12.dp, start = 4.dp),
                 )
             } else {
                 Text(
-                    "To let ACC switch it on by itself, run this once from a computer with USB debugging:",
+                    "Чтобы ACC включал службу сам, выполните один раз команду с ПК по отладке по USB:",
                     style = AccType.small,
                     color = c.mute,
                     modifier = Modifier.padding(top = 12.dp, start = 4.dp),
@@ -144,14 +144,14 @@ fun AccessScreen(ui: UiState, onChoose: (Backend) -> Unit, onOffAfter: (Boolean)
                             )
                         }
                         Row(Modifier.padding(top = 12.dp)) {
-                            SmallButton("Copy command", { clipboard.setText(AnnotatedString(GRANT_COMMAND)) }, ghost = true)
+                            SmallButton("Копировать команду", { clipboard.setText(AnnotatedString(GRANT_COMMAND)) }, ghost = true)
                         }
                     }
                 }
             }
 
             Text(
-                "Diagnostics",
+                "Диагностика",
                 style = AccType.smallMedium,
                 color = c.mute,
                 modifier = Modifier.padding(top = 24.dp, bottom = 8.dp, start = 4.dp),
@@ -159,8 +159,8 @@ fun AccessScreen(ui: UiState, onChoose: (Backend) -> Unit, onOffAfter: (Boolean)
             Panel {
                 val hasLog = ui.lastLog.isNotBlank()
                 ListRow(
-                    "Copy last clean log",
-                    if (hasLog) "Paste it into a bug report" else "Nothing recorded yet",
+                    "Скопировать лог последней очистки",
+                    if (hasLog) "Вставьте его в отчёт об ошибке" else "Записей пока нет",
                     onClick = if (hasLog) ({ clipboard.setText(AnnotatedString(ui.lastLog)) }) else null,
                 )
             }
@@ -180,17 +180,17 @@ fun ScheduleScreen(
     val c = Acc.colors
     var pickTime by remember { mutableStateOf(false) }
     val modes = listOf(
-        Triple("daily", "Every day", null),
-        Triple("weekly", "Every week", "Every 7 days"),
-        Triple("monthly", "Every month", "Every 30 days"),
-        Triple("custom", "Custom", "Every ${ui.customDays} days"),
+        Triple("daily", "Каждый день", null),
+        Triple("weekly", "Каждую неделю", "Каждые 7 дней"),
+        Triple("monthly", "Каждый месяц", "Каждые 30 дней"),
+        Triple("custom", "Свой интервал", "Каждые ${ui.customDays} дн."),
     )
-    SubScreen("Scheduled cleaning", onBack) {
+    SubScreen("Очистка по расписанию", onBack) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Panel { SwitchRow("Clean automatically", if (ui.scheduleOn) "On" else "Off", ui.scheduleOn, onToggle) }
+            Panel { SwitchRow("Очищать автоматически", if (ui.scheduleOn) "Вкл." else "Выкл.", ui.scheduleOn, onToggle) }
 
             Text(
-                "Repeat",
+                "Повтор",
                 style = AccType.smallMedium,
                 color = c.mute,
                 modifier = Modifier.padding(top = 24.dp, bottom = 8.dp, start = 4.dp),
@@ -207,13 +207,13 @@ fun ScheduleScreen(
             }
 
             Panel(Modifier.padding(top = 12.dp)) {
-                ListRow("Time", onClick = { pickTime = true }) {
+                ListRow("Время", onClick = { pickTime = true }) {
                     Text(formatTime(ui.hour, ui.minute), style = AccType.body, color = c.mute)
                 }
             }
             Text(
-                "The first clean runs at the next ${formatTime(ui.hour, ui.minute)}, then repeats. " +
-                    "Android may delay it a little to save battery.",
+                "Первая очистка пройдёт в ближайшее время ${formatTime(ui.hour, ui.minute)}, далее по расписанию. " +
+                    "Android может слегка сдвинуть запуск ради экономии батареи.",
                 style = AccType.small,
                 color = c.mute,
                 modifier = Modifier.padding(top = 12.dp, start = 4.dp),
@@ -242,7 +242,7 @@ private fun DaysStepper(days: Int, onChange: (Int) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Days between cleans", style = AccType.bodyMedium, color = c.ink, modifier = Modifier.weight(1f))
+        Text("Дней между очистками", style = AccType.bodyMedium, color = c.ink, modifier = Modifier.weight(1f))
         SmallButton("\u2212", { onChange((days - 1).coerceAtLeast(1)) }, ghost = true)
         Text(
             "$days",
@@ -274,9 +274,9 @@ fun ExclusionsScreen(
         }
     }
 
-    SubScreen("Excluded apps", onBack) {
+    SubScreen("Исключения", onBack) {
         Text(
-            "Their cache and folders are left alone by every clean.",
+            "Их кэш и папки не затрагиваются при любой очистке.",
             style = AccType.desc,
             color = c.mute,
             modifier = Modifier.padding(bottom = 12.dp),
@@ -285,7 +285,7 @@ fun ExclusionsScreen(
             value = query,
             onValueChange = { query = it },
             singleLine = true,
-            placeholder = { Text("Search apps", style = AccType.body) },
+            placeholder = { Text("Поиск приложений", style = AccType.body) },
             textStyle = AccType.body,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth(),
@@ -302,7 +302,7 @@ fun ExclusionsScreen(
             ),
         )
         Panel(Modifier.padding(top = 12.dp)) {
-            SwitchRow("Show system apps", null, showSystem) { showSystem = it }
+            SwitchRow("Показывать системные приложения", null, showSystem) { showSystem = it }
         }
         LazyColumn(Modifier.weight(1f).padding(top = 12.dp)) {
             items(shown, key = { it.pkg }) { app ->
