@@ -22,19 +22,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.raafiabir.acc.R
 
-/** The whole palette: neutrals only, matching the logo. Emphasis is ink on paper, never a hue. */
+/** Android-inspired palette: fresh emerald/mint accents with clean tonal surfaces. */
 class AccColors(
     val bg: Color, val surface: Color, val ink: Color, val mute: Color,
     val line: Color, val acc: Color, val onAcc: Color,
 )
 
 private val LightAcc = AccColors(
-    bg = Color(0xFFF4F4F5), surface = Color(0xFFFFFFFF), ink = Color(0xFF0B0B0D), mute = Color(0xFF62626A),
-    line = Color(0xFFE4E4E7), acc = Color(0xFF0B0B0D), onAcc = Color(0xFFFFFFFF),
+    bg = Color(0xFFF0F5F2),
+    surface = Color(0xFFFAFDFB),
+    ink = Color(0xFF101D17),
+    mute = Color(0xFF4F6359),
+    line = Color(0xFFD5E3DC),
+    acc = Color(0xFF007A4D),
+    onAcc = Color(0xFFFFFFFF),
 )
+
 private val DarkAcc = AccColors(
-    bg = Color(0xFF0B0B0D), surface = Color(0xFF151518), ink = Color(0xFFF2F2F3), mute = Color(0xFF9A9AA2),
-    line = Color(0xFF26262B), acc = Color(0xFFF2F2F3), onAcc = Color(0xFF0B0B0D),
+    bg = Color(0xFF0B120F),
+    surface = Color(0xFF131F1A),
+    ink = Color(0xFFE7F3EC),
+    mute = Color(0xFF8FA89C),
+    line = Color(0xFF22352D),
+    acc = Color(0xFF5CE0A1),
+    onAcc = Color(0xFF062115),
 )
 
 val LocalAcc = staticCompositionLocalOf { LightAcc }
